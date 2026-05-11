@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Recipients{% endblock %}
+{% block page_title %}Manage Recipients{% endblock %}
+{% block content %}
+
+{% if msg %}
+<div class="alert alert-success">{{ msg }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-title">Add New Employee</div>
+  <form method="POST">
+    <input type="hidden" name="action" value="add">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="e.g. Ahmed Ben Ali" required>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" placeholder="e.g. ahmed@company.com" required>
+      </div>
+      <div class="form-group full">
+        <label>Report Access Level</label>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;padding:6px 0">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+            <input type="radio" name="receives_report" value="none" checked style="margin-top:2px">
+            <span style="font-size:13px"><strong>No reports</strong><span
+                style="font-size:11.5px;color:#64748b;display:block">Added but receives nothing</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+            <input type="radio" name="receives_report" value="monthly" style="margin-top:2px">
+            <span style="font-size:13px"><strong>Monthly only</strong><span
+                style="font-size:11.5px;color:#64748b;display:block">Complete monthly report</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+            <input type="radio" name="receives_report" value="weekly" style="margin-top:2px">
+            <span style="font-size:13px"><strong>Weekly only</strong><span
+                style="font-size:11.5px;color:#64748b;display:block">Weekly progress report</span></span>
+          </label>
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+            <input type="radio" name="receives_report" value="both" style="margin-top:2px">
+            <span style="font-size:13px"><strong>Both</strong><span
+                style="font-size:11.5px;color:#64748b;display:block">Weekly + Monthly</span></span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <br>
+    <button type="submit" class="btn btn-primary">Add Employee</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    Employee List
+    <span style="font-size:12px;font-weight:400;color:#64748b;margin-left:8px">{{ employees|length }} employee{{ 's' if
+      employees|length != 1 }}</span>
+  </div>
+  {% if employees %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Email</th>
+        <th>Access</th>
+        <th colspan="2">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for emp in employees %}
+      <tr>
+        <td style="font-weight:500">{{ emp.full_name }}</td>
+        <td style="color:#64748b;font-size:12px">{{ emp.email }}</td>
+        <td>
+          {% if emp.receives_report == 'both' %}<span class="badge badge-info">Weekly + Monthly</span>
+          {% elif emp.receives_report == 'monthly' %}<span class="badge badge-warning">Monthly</span>
+          {% elif emp.receives_report == 'weekly' %}<span class="badge badge-success">Weekly</span>
+          {% else %}<span class="badge badge-neutral">None</span>{% endif %}
+        </td>
+        <td>
+          <!-- Edit form inline -->
+          <form method="POST" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="hidden" name="action" value="update">
+            <input type="hidden" name="user_id" value="{{ emp.id }}">
+            <input type="text" name="full_name" value="{{ emp.full_name }}"
+              style="padding:4px 8px;font-size:12px;border-radius:5px;border:1px solid #d1d5db;width:130px">
+            <input type="email" name="email" value="{{ emp.email }}"
+              style="padding:4px 8px;font-size:12px;border-radius:5px;border:1px solid #d1d5db;width:170px">
+            <select name="receives_report"
+              style="padding:4px 7px;font-size:12px;border-radius:5px;border:1px solid #d1d5db">
+              <option value="none" {{ 'selected' if emp.receives_report=='none' }}>None</option>
+              <option value="monthly" {{ 'selected' if emp.receives_report=='monthly' }}>Monthly</option>
+              <option value="weekly" {{ 'selected' if emp.receives_report=='weekly' }}>Weekly</option>
+              <option value="both" {{ 'selected' if emp.receives_report=='both' }}>Both</option>
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Save</button>
+          </form>
+        </td>
+        <td>
+          <form method="POST" style="display:inline" onsubmit="return confirm('Remove {{ emp.full_name }}?')">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="user_id" value="{{ emp.id }}">
+            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:#64748b;font-size:13px">No employees added yet.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

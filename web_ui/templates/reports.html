@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Report Configuration{% endblock %}
+{% block page_title %}Report Configuration{% endblock %}
+{% block content %}
+
+{% if msg %}
+<div class="alert alert-success">{{ msg }}</div>
+{% endif %}
+
+<form method="POST">
+    <div class="card">
+        <div class="card-title">Report Period</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Report Month</label>
+                <select name="month">
+                    {% for m in range(1,13) %}
+                    <option value="{{ '%02d'|format(m) }}" {{ 'selected' if
+                        env.get('REPORT_MONTH','01')==('%02d'|format(m)) }}>
+                        {{ '%02d'|format(m) }} —
+                        {{ ['January','February','March','April','May','June',
+                        'July','August','September','October','November','December'][m-1] }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Report Year</label>
+                <select name="year">
+                    {% for y in [2023,2024,2025,2026] %}
+                    <option value="{{ y }}" {{ 'selected' if env.get('REPORT_YEAR','2025')==(y|string) }}>{{ y }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Report Settings</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Language</label>
+                <select name="language">
+                    <option value="eng" {{ 'selected' if cfg.get('report_settings',{}).get('language')=='eng' }}>English
+                    </option>
+                    <option value="fra" {{ 'selected' if cfg.get('report_settings',{}).get('language')=='fra' }}>French
+                    </option>
+
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Top N Stores</label>
+                <input type="number" name="top_n" min="1" max="200"
+                    value="{{ cfg.get('report_settings',{}).get('top_n_stores', 30) }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Business Rules</div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>VAT Rate (%)</label>
+                <input type="number" name="vat_rate" step="0.1" min="0" max="100"
+                    value="{{ cfg.get('business_rules',{}).get('vat_rate', 20) }}">
+            </div>
+            <div class="form-group">
+                <label>Margin Fallback (0–1)</label>
+                <input type="number" name="margin" step="0.01" min="0" max="1"
+                    value="{{ cfg.get('business_rules',{}).get('margin_fallback', 0.33) }}">
+            </div>
+            <div class="form-group full">
+                <label>Excluded Families (comma-separated)</label>
+                <input type="text" name="excluded" placeholder="e.g. NAF NAF, AUTRE" value="{{ excluded_str }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Report Output Format</div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;padding:4px 0">
+
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:400">
+                <input type="radio" name="format" value="both" {{ 'checked' if 'xlsx' in formats and 'pdf' in formats
+                    }}>
+                <span>
+                    <strong>Both</strong> — Excel + PDF
+                    <span style="font-size:11.5px;color:#64748b;display:block">
+                        Recommended — stakeholders receive both formats
+                    </span>
+                </span>
+            </label>
+
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:400">
+                <input type="radio" name="format" value="xlsx" {{ 'checked' if formats==['xlsx'] }}>
+                <span>
+                    <strong>Excel only</strong> (.xlsx)
+                    <span style="font-size:11.5px;color:#64748b;display:block">
+                        For data analysis and filtering
+                    </span>
+                </span>
+            </label>
+
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;font-weight:400">
+                <input type="radio" name="format" value="pdf" {{ 'checked' if formats==['pdf'] }}>
+                <span>
+                    <strong>PDF only</strong> (.pdf)
+                    <span style="font-size:11.5px;color:#64748b;display:block">
+                        For reading and printing
+                    </span>
+                </span>
+            </label>
+
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Configuration</button>
+</form>
+
+{% endblock %}

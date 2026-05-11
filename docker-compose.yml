@@ -17,20 +17,22 @@ services:
       - "3306:3306"
     volumes:
       - mysql_data:/var/lib/mysql
-      # Map DB.sql to the initialization directory
       - ./sql/DB.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - pfe_network
     healthcheck:
       test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p1234" ]
-      interval: 15s # Increased slightly for heavy load
-      retries: 200 # High retry count because 7GB takes time
+      interval: 15s
+      retries: 200
       start_period: 300s
+    restart: unless-stopped
 
   report_gen:
     build: .
     image: rep:v1
     container_name: rep_gen
+    profiles:
+      - manual
     volumes:
       - ./data:/app/data:ro
       - ./outputs:/app/outputs
@@ -42,7 +44,123 @@ services:
     depends_on:
       pfe_mysql:
         condition: service_healthy
-    restart: "no" # Changed to "no" so it runs once then stops
+    restart: "no"
+
+  web_ui:
+    build: ./web_ui
+    image: nafnaf_webui:v1
+    container_name: nafnaf_web_ui
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./.env:/app/config/.env
+      - ./config.yaml:/app/config/config.yaml
+      - ./dags:/app/dags
+      - ./web_ui/data:/app/data
+      - ./outputs:/app/outputs
+      - ./scripts:/app/scripts
+      - ./web_ui/app.py:/app/app.py
+      - ./web_ui/database.py:/app/database.py
+      - ./web_ui/templates:/app/templates
+      - ./web_ui/static:/app/static
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - pfe_network
+    restart: unless-stopped
+    depends_on:
+      pfe_mysql:
+        condition: service_healthy
+
+  postgres_airflow:
+    image: postgres:13
+    container_name: postgres_airflow
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    volumes:
+      - airflow_db_data:/var/lib/postgresql/data
+    networks:
+      - pfe_network
+    restart: unless-stopped
+
+  airflow-webserver:
+    image: apache/airflow:2.7.1
+    container_name: airflow_webserver
+    depends_on:
+      - postgres_airflow
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_airflow/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - _PIP_ADDITIONAL_REQUIREMENTS=apache-airflow-providers-docker==3.8.0
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./config.yaml:/opt/airflow/config.yaml:ro
+      - ./.env:/opt/airflow/.env
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: webserver
+    restart: unless-stopped
+    networks:
+      - pfe_network
+
+  airflow-scheduler:
+    image: apache/airflow:2.7.1
+    container_name: airflow_scheduler
+    depends_on:
+      - postgres_airflow
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres_airflow/airflow
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - _PIP_ADDITIONAL_REQUIREMENTS=apache-airflow-providers-docker==3.8.0
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./logs:/opt/airflow/logs
+      - ./config.yaml:/opt/airflow/config.yaml:ro
+      - ./.env:/opt/airflow/.env
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: scheduler
+    restart: unless-stopped
+    networks:
+      - pfe_network
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: pfe_grafana
+    ports:
+      - "3000:3000"
+    environment:
+      # Admin credentials
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # Timezone shown in UI
+      - GF_DEFAULT_TIMEZONE=Africa/Tunis
+      # SMTP — same Gmail app-password as the pipeline
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=smtp.gmail.com:587
+      - GF_SMTP_USER=rteenbouhlel69@gmail.com
+      - GF_SMTP_PASSWORD=tjss izib vtds vfed
+      - GF_SMTP_FROM_ADDRESS=rteenbouhlel69@gmail.com
+      - GF_SMTP_FROM_NAME=NafNaf Grafana Alert
+      - GF_SMTP_STARTTLS_POLICY=MandatoryStartTLS
+      # Disable telemetry
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - pfe_network
+    depends_on:
+      - postgres_airflow
+      - pfe_mysql
+    restart: unless-stopped
 
 networks:
   pfe_network:
@@ -50,3 +168,5 @@ networks:
 
 volumes:
   mysql_data:
+  airflow_db_data:
+  grafana_data:

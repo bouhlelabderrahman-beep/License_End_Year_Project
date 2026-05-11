@@ -1,0 +1,1509 @@
+{
+    "annotations": {
+        "list": []
+    },
+    "description": "NafNaf ERP \u2014 Developer/Admin Pipeline Monitor",
+    "editable": false,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "id": null,
+    "links": [],
+    "refresh": "1m",
+    "schemaVersion": 39,
+    "tags": [
+        "nafnaf",
+        "pipeline",
+        "admin"
+    ],
+    "timezone": "Africa/Tunis",
+    "title": "NafNaf Pipeline Monitor",
+    "uid": "nafnaf-pipeline-v1",
+    "version": 3,
+    "time": {
+        "from": "now-30d",
+        "to": "now"
+    },
+    "timepicker": {},
+    "templating": {
+        "list": []
+    },
+    "panels": [
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 0
+            },
+            "id": 100,
+            "title": "\ud83d\udfe2  Pipeline Health \u2014 All Time",
+            "type": "row"
+        },
+        {
+            "id": 1,
+            "title": "Total Runs",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 0,
+                "y": 1
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "#1F60C4",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"Total Runs\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1');",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "title": "\u2705  Successful",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 3,
+                "y": 1
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"Successful\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND state = 'success';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "title": "\u274c  Failed",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 6,
+                "y": 1
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "area",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 1
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"Failed\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND state = 'failed';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "title": "Success Rate",
+            "type": "gauge",
+            "gridPos": {
+                "h": 4,
+                "w": 4,
+                "x": 9,
+                "y": 1
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 80
+                            },
+                            {
+                                "color": "green",
+                                "value": 95
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT ROUND(100.0 * SUM(CASE WHEN state='success' THEN 1 ELSE 0 END) / NULLIF(COUNT(*),0), 1) AS \"Success Rate\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1');",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "title": "Last Run per DAG",
+            "type": "table",
+            "gridPos": {
+                "h": 4,
+                "w": 8,
+                "x": 13,
+                "y": 1
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "State"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "custom.width",
+                                "value": 120
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "success": {
+                                                "color": "green",
+                                                "index": 0,
+                                                "text": "\u2705 OK"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "failed": {
+                                                "color": "red",
+                                                "index": 1,
+                                                "text": "\u274c FAILED"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "running": {
+                                                "color": "blue",
+                                                "index": 2,
+                                                "text": "\ud83d\udd04 RUNNING"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT CASE dag_id WHEN 'nafnaf_daily_v1' THEN '\ud83d\udcc5 Daily' WHEN 'nafnaf_weekly_v1' THEN '\ud83d\udcc6 Weekly' WHEN 'nafnaf_monthly_v1' THEN '\ud83d\uddd3\ufe0f Monthly' END AS \"DAG\", state AS \"State\", TO_CHAR(execution_date AT TIME ZONE 'UTC' + INTERVAL '1 hour', 'DD/MM/YY HH24:MI') AS \"Last Run\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND (dag_id, execution_date) IN (SELECT dag_id, MAX(execution_date) FROM dag_run GROUP BY dag_id) ORDER BY dag_id;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 5
+            },
+            "id": 110,
+            "title": "\ud83d\udcca  Weekly Summary \u2014 Last 7 Days",
+            "type": "row"
+        },
+        {
+            "id": 20,
+            "title": "Runs This Week",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 0,
+                "y": 6
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "#1F60C4",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"This Week\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND execution_date >= NOW() - INTERVAL '30 days';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 21,
+            "title": "\u2705  Success This Week",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 3,
+                "y": 6
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"Success\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND state='success' AND execution_date >= NOW() - INTERVAL '30 days';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 22,
+            "title": "\u274c  Failures This Week",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 6,
+                "y": 6
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "red",
+                                "value": 1
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS \"Failures\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND state='failed' AND execution_date >= NOW() - INTERVAL '30 days';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 23,
+            "title": "\ud83d\udcdc  Scripts Waiting Review",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 9,
+                "y": 6
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "orange",
+                                "value": 1
+                            },
+                            {
+                                "color": "red",
+                                "value": 3
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS 'Pending Scripts' FROM erp_events WHERE event_type = 'SCRIPT_UPLOADED' AND created_at >= NOW() - INTERVAL 30 DAY;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 24,
+            "title": "\ud83d\udea8  Login Failures This Week",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 12,
+                "y": 6
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 1
+                            },
+                            {
+                                "color": "red",
+                                "value": 3
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS 'Login Failures' FROM erp_events WHERE event_type = 'LOGIN_FAILED' AND created_at >= NOW() - INTERVAL 30 DAY;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 25,
+            "title": "\ud83d\udce7  Reports Generated This Week",
+            "type": "stat",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 15,
+                "y": 6
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "colorMode": "background",
+                "graphMode": "none",
+                "justifyMode": "center",
+                "textMode": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "blue",
+                                "value": null
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT COUNT(*) AS 'Reports' FROM erp_events WHERE event_type = 'REPORT_GENERATED' AND created_at >= NOW() - INTERVAL 30 DAY;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 26,
+            "title": "Week Success Rate",
+            "type": "gauge",
+            "gridPos": {
+                "h": 4,
+                "w": 3,
+                "x": 18,
+                "y": 6
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "minVizHeight": 75,
+                "minVizWidth": 75,
+                "orientation": "auto",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "showThresholdLabels": false,
+                "showThresholdMarkers": true
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "percent",
+                    "min": 0,
+                    "max": 100,
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "red",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 80
+                            },
+                            {
+                                "color": "green",
+                                "value": 95
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT ROUND(100.0 * SUM(CASE WHEN state='success' THEN 1 ELSE 0 END) / NULLIF(COUNT(*),0), 1) AS \"Week Rate\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND execution_date >= NOW() - INTERVAL '30 days';",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 10
+            },
+            "id": 101,
+            "title": "\ud83d\udcc8  Timeline & Performance",
+            "type": "row"
+        },
+        {
+            "id": 6,
+            "title": "DAG Runs Over Time (last 90 days)",
+            "type": "timeseries",
+            "gridPos": {
+                "h": 9,
+                "w": 16,
+                "x": 0,
+                "y": 11
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "legend": {
+                    "displayMode": "table",
+                    "placement": "bottom",
+                    "calcs": [
+                        "sum"
+                    ]
+                },
+                "tooltip": {
+                    "mode": "multi"
+                }
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "lineWidth": 0,
+                        "fillOpacity": 80,
+                        "gradientMode": "none",
+                        "spanNulls": true,
+                        "drawStyle": "bars",
+                        "barAlignment": 0,
+                        "stacking": {
+                            "mode": "normal",
+                            "group": "A"
+                        }
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "success"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#37872D"
+                                }
+                            },
+                            {
+                                "id": "displayName",
+                                "value": "Success"
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "failed"
+                        },
+                        "properties": [
+                            {
+                                "id": "color",
+                                "value": {
+                                    "mode": "fixed",
+                                    "fixedColor": "#C4162A"
+                                }
+                            },
+                            {
+                                "id": "displayName",
+                                "value": "Failed"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT DATE_TRUNC('day', execution_date) AS \"time\", SUM(CASE WHEN state='success' THEN 1 ELSE 0 END) AS \"success\", SUM(CASE WHEN state='failed' THEN 1 ELSE 0 END) AS \"failed\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND execution_date >= NOW() - INTERVAL '90 days' GROUP BY 1 ORDER BY 1;",
+                    "format": "time_series",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "title": "Avg Task Duration (seconds)",
+            "type": "bargauge",
+            "gridPos": {
+                "h": 9,
+                "w": 8,
+                "x": 16,
+                "y": 11
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "displayMode": "gradient",
+                "orientation": "horizontal",
+                "reduceOptions": {
+                    "calcs": [
+                        "lastNotNull"
+                    ]
+                },
+                "showUnfilled": true
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "s",
+                    "color": {
+                        "mode": "thresholds"
+                    },
+                    "thresholds": {
+                        "mode": "absolute",
+                        "steps": [
+                            {
+                                "color": "green",
+                                "value": null
+                            },
+                            {
+                                "color": "yellow",
+                                "value": 60
+                            },
+                            {
+                                "color": "red",
+                                "value": 300
+                            }
+                        ]
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT task_id AS \"metric\", ROUND(AVG(EXTRACT(EPOCH FROM (end_date - start_date)))::numeric, 1) AS \"value\" FROM task_instance WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND state = 'success' AND start_date IS NOT NULL AND end_date IS NOT NULL GROUP BY task_id ORDER BY 2 DESC;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 20
+            },
+            "id": 102,
+            "title": "\ud83d\udea8  Failures & Run History",
+            "type": "row"
+        },
+        {
+            "id": 8,
+            "title": "Recent Failed Runs",
+            "type": "table",
+            "gridPos": {
+                "h": 7,
+                "w": 24,
+                "x": 0,
+                "y": 21
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "State"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "custom.width",
+                                "value": 120
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "failed": {
+                                                "color": "red",
+                                                "index": 0,
+                                                "text": "\u274c FAILED"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Attempts"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.width",
+                                "value": 80
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT CASE dr.dag_id WHEN 'nafnaf_daily_v1' THEN '\ud83d\udcc5 Daily' WHEN 'nafnaf_weekly_v1' THEN '\ud83d\udcc6 Weekly' WHEN 'nafnaf_monthly_v1' THEN '\ud83d\uddd3\ufe0f Monthly' END AS \"DAG\", ti.task_id AS \"Task\", ti.state AS \"State\", TO_CHAR(dr.execution_date AT TIME ZONE 'UTC' + INTERVAL '1 hour', 'DD/MM/YY HH24:MI') AS \"Execution (Tunisia)\", ti.try_number AS \"Attempts\" FROM task_instance ti JOIN dag_run dr ON ti.dag_id = dr.dag_id AND ti.run_id = dr.run_id WHERE ti.dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND ti.state = 'failed' ORDER BY dr.execution_date DESC LIMIT 20;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "title": "All Recent Runs (last 30 days)",
+            "type": "table",
+            "gridPos": {
+                "h": 9,
+                "w": 24,
+                "x": 0,
+                "y": 28
+            },
+            "datasource": {
+                "type": "postgres",
+                "uid": "DS_AIRFLOW_PG"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "State"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "custom.width",
+                                "value": 130
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "success": {
+                                                "color": "green",
+                                                "index": 0,
+                                                "text": "\u2705 SUCCESS"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "failed": {
+                                                "color": "red",
+                                                "index": 1,
+                                                "text": "\u274c FAILED"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "running": {
+                                                "color": "blue",
+                                                "index": 2,
+                                                "text": "\ud83d\udd04 RUNNING"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "queued": {
+                                                "color": "yellow",
+                                                "index": 3,
+                                                "text": "\u23f3 QUEUED"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Duration"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.width",
+                                "value": 90
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "postgres",
+                        "uid": "DS_AIRFLOW_PG"
+                    },
+                    "rawSql": "SELECT CASE dag_id WHEN 'nafnaf_daily_v1' THEN '\ud83d\udcc5 Daily' WHEN 'nafnaf_weekly_v1' THEN '\ud83d\udcc6 Weekly' WHEN 'nafnaf_monthly_v1' THEN '\ud83d\uddd3\ufe0f Monthly' END AS \"DAG\", state AS \"State\", TO_CHAR(execution_date AT TIME ZONE 'UTC' + INTERVAL '1 hour', 'DD/MM/YYYY HH24:MI') AS \"Execution (Tunisia)\", TO_CHAR(start_date AT TIME ZONE 'UTC' + INTERVAL '1 hour', 'HH24:MI:SS') AS \"Started\", TO_CHAR(end_date AT TIME ZONE 'UTC' + INTERVAL '1 hour', 'HH24:MI:SS') AS \"Ended\", COALESCE(ROUND(EXTRACT(EPOCH FROM (end_date - start_date))::numeric, 1)::text || 's', '-') AS \"Duration\" FROM dag_run WHERE dag_id IN ('nafnaf_daily_v1','nafnaf_weekly_v1','nafnaf_monthly_v1') AND execution_date >= NOW() - INTERVAL '30 days' ORDER BY execution_date DESC LIMIT 50;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 37
+            },
+            "id": 103,
+            "title": "\ud83d\udda5\ufe0f  Web UI Events \u2014 erp_events",
+            "type": "row"
+        },
+        {
+            "id": 30,
+            "title": "\ud83d\udea8  Login Failures (last 7 days)",
+            "type": "table",
+            "gridPos": {
+                "h": 7,
+                "w": 8,
+                "x": 0,
+                "y": 38
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Level"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') AS 'Time', level AS 'Level', description AS 'Details' FROM erp_events WHERE event_type = 'LOGIN_FAILED' AND created_at >= NOW() - INTERVAL 30 DAY ORDER BY created_at DESC LIMIT 20;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "title": "\ud83d\udcdc  Script Uploads (last 7 days)",
+            "type": "table",
+            "gridPos": {
+                "h": 7,
+                "w": 8,
+                "x": 8,
+                "y": 38
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                }
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') AS 'Time', description AS 'File', username AS 'User' FROM erp_events WHERE event_type = 'SCRIPT_UPLOADED' AND created_at >= NOW() - INTERVAL 30 DAY ORDER BY created_at DESC LIMIT 20;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "title": "\ud83d\udccb  All UI Events (last 7 days)",
+            "type": "table",
+            "gridPos": {
+                "h": 7,
+                "w": 8,
+                "x": 16,
+                "y": 38
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Level"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "custom.width",
+                                "value": 90
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "INFO": {
+                                                "color": "blue",
+                                                "index": 0
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "WARNING": {
+                                                "color": "orange",
+                                                "index": 1
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "ERROR": {
+                                                "color": "red",
+                                                "index": 2
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') AS 'Time', level AS 'Level', event_type AS 'Event', description AS 'Details', username AS 'User' FROM erp_events WHERE created_at >= NOW() - INTERVAL 30 DAY ORDER BY created_at DESC LIMIT 100;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "collapsed": false,
+            "gridPos": {
+                "h": 1,
+                "w": 24,
+                "x": 0,
+                "y": 44
+            },
+            "id": 104,
+            "title": "\ud83d\udcc4  Report Generation Monitor",
+            "type": "row"
+        },
+        {
+            "id": 40,
+            "title": "\ud83d\udcc4  Last Generated Report",
+            "type": "table",
+            "gridPos": {
+                "h": 4,
+                "w": 12,
+                "x": 0,
+                "y": 45
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Status"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "REPORT_GENERATED": {
+                                                "color": "green",
+                                                "index": 0,
+                                                "text": "\u2705 SUCCESS"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "REPORT_FAILED": {
+                                                "color": "red",
+                                                "index": 1,
+                                                "text": "\u274c FAILED"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') AS 'Time', event_type AS 'Status', description AS 'Details', username AS 'User' FROM erp_events WHERE event_type IN ('REPORT_GENERATED', 'REPORT_FAILED') ORDER BY created_at DESC LIMIT 5;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        },
+        {
+            "id": 41,
+            "title": "\ud83d\udcca  Report Generation History (last 30 days)",
+            "type": "table",
+            "gridPos": {
+                "h": 4,
+                "w": 12,
+                "x": 12,
+                "y": 45
+            },
+            "datasource": {
+                "type": "mysql",
+                "uid": "DS_NAFNAF_MYSQL"
+            },
+            "options": {
+                "showHeader": true,
+                "cellHeight": "sm"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "custom": {
+                        "displayMode": "auto",
+                        "align": "center"
+                    }
+                },
+                "overrides": [
+                    {
+                        "matcher": {
+                            "id": "byName",
+                            "options": "Status"
+                        },
+                        "properties": [
+                            {
+                                "id": "custom.displayMode",
+                                "value": "color-background"
+                            },
+                            {
+                                "id": "mappings",
+                                "value": [
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "REPORT_GENERATED": {
+                                                "color": "green",
+                                                "index": 0,
+                                                "text": "\u2705 SUCCESS"
+                                            }
+                                        }
+                                    },
+                                    {
+                                        "type": "value",
+                                        "options": {
+                                            "REPORT_FAILED": {
+                                                "color": "red",
+                                                "index": 1,
+                                                "text": "\u274c FAILED"
+                                            }
+                                        }
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "targets": [
+                {
+                    "datasource": {
+                        "type": "mysql",
+                        "uid": "DS_NAFNAF_MYSQL"
+                    },
+                    "rawSql": "SELECT DATE_FORMAT(created_at, '%d/%m/%Y %H:%i') AS 'Time', event_type AS 'Status', description AS 'Details' FROM erp_events WHERE event_type IN ('REPORT_GENERATED','REPORT_FAILED') AND created_at >= NOW() - INTERVAL 30 DAY ORDER BY created_at DESC LIMIT 20;",
+                    "format": "table",
+                    "refId": "A"
+                }
+            ]
+        }
+    ]
+}

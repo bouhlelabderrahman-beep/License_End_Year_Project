@@ -1,0 +1,263 @@
+{% extends 'base.html' %}
+{% block title %}Email Configuration{% endblock %}
+{% block page_title %}Email Configuration{% endblock %}
+{% block content %}
+
+{% if msg %}
+<div class="alert alert-success">✓ {{ msg }}</div>
+{% endif %}
+
+<form method="POST">
+
+    <!-- Monthly -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Monthly Report Email
+        </div>
+
+        <div class="auto-toggle-bar">
+            <label class="toggle-switch">
+                <input type="checkbox" name="auto_subject_monthly" id="auto_monthly" {{ 'checked' if
+                    monthly.get('auto_subject') else '' }}
+                    onchange="toggleSubject('subject_monthly', 'preview_monthly', this)">
+                <span class="toggle-slider"></span>
+            </label>
+            <div class="toggle-label">
+                <span class="toggle-title">Auto-generate subject</span>
+                <span class="toggle-hint" id="preview_monthly">
+                    {% if monthly.get('auto_subject') %}
+                    {{ monthly.get('email_subject', 'NafNaf ERP Report — Monthly | ...') }}
+                    {% else %}
+                    Preview: <em>NafNaf ERP Report — Monthly | September 2023</em>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>File Name <span style="color:var(--text2);font-weight:400">(without extension)</span></label>
+                <input type="text" name="file_name_monthly" value="{{ monthly.get('file_name', 'Monthly_Sales_C001') }}"
+                    placeholder="e.g. Monthly_Sales_C001">
+            </div>
+            <div class="form-group">
+                <label>Email Subject</label>
+                <input type="text" name="subject" id="subject_monthly" value="{{ monthly.get('email_subject', '') }}"
+                    placeholder="e.g. Monthly ERP Report — September 2023" {{ 'disabled' if monthly.get('auto_subject')
+                    else '' }}
+                    style="{{ 'opacity:.45;background:#f8fafc;cursor:not-allowed' if monthly.get('auto_subject') else '' }}">
+            </div>
+            <div class="form-group full">
+                <label>Email Body</label>
+                <textarea name="body" rows="3">{{ monthly.get('email_body', '') }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weekly -->
+    <div class="card">
+        <div class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            Weekly Report Email
+        </div>
+
+        <div class="auto-toggle-bar">
+            <label class="toggle-switch">
+                <input type="checkbox" name="auto_subject_weekly" id="auto_weekly" {{ 'checked' if
+                    weekly.get('auto_subject') else '' }}
+                    onchange="toggleSubject('subject_weekly', 'preview_weekly', this)">
+                <span class="toggle-slider"></span>
+            </label>
+            <div class="toggle-label">
+                <span class="toggle-title">Auto-generate subject</span>
+                <span class="toggle-hint" id="preview_weekly">
+                    {% if weekly.get('auto_subject') %}
+                    {{ weekly.get('email_subject', 'NafNaf ERP Report — Weekly | ...') }}
+                    {% else %}
+                    Preview: <em>NafNaf ERP Report — Weekly | 2023-10-07</em>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label>File Name <span style="color:var(--text2);font-weight:400">(without extension)</span></label>
+                <input type="text" name="file_name_weekly" value="{{ weekly.get('file_name', 'Weekly_Sales_C001') }}"
+                    placeholder="e.g. Weekly_Sales_C001">
+            </div>
+            <div class="form-group">
+                <label>Email Subject</label>
+                <input type="text" name="subject_weekly" id="subject_weekly"
+                    value="{{ weekly.get('email_subject', '') }}" placeholder="e.g. Weekly ERP Report — Week 1"
+                    {{ 'disabled' if weekly.get('auto_subject') else '' }}
+                    style="{{ 'opacity:.45;background:#f8fafc;cursor:not-allowed' if weekly.get('auto_subject') else '' }}">
+            </div>
+            <div class="form-group full">
+                <label>Email Body</label>
+                <textarea name="body_weekly" rows="3">{{ weekly.get('email_body', '') }}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <button type="submit" class="btn btn-primary">Save Email Configuration</button>
+        <button type="button" class="btn btn-secondary" onclick="testEmail()">Send Test Email</button>
+        <span id="testStatus" style="font-size:13px;display:none"></span>
+    </div>
+</form>
+
+<style>
+    .auto-toggle-bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #f8faff;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-bottom: 20px;
+        transition: border-color .18s, background .18s;
+    }
+
+    .auto-toggle-bar:has(input:checked) {
+        border-color: var(--accent);
+        background: #eef2ff;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: #cbd5e1;
+        border-radius: 24px;
+        transition: .2s;
+    }
+
+    .toggle-slider:before {
+        content: '';
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: .2s;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+        background: var(--accent);
+    }
+
+    .toggle-switch input:checked+.toggle-slider:before {
+        transform: translateX(20px);
+    }
+
+    .toggle-label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .toggle-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .toggle-hint {
+        font-size: 12px;
+        color: var(--text2);
+    }
+
+    textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1.5px solid var(--border);
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        color: var(--text);
+        resize: vertical;
+        transition: border-color .15s;
+        background: var(--card);
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+</style>
+
+<script>
+    function toggleSubject(inputId, previewId, checkbox) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        input.disabled = checkbox.checked;
+        if (checkbox.checked) {
+            input.style.opacity = '0.45';
+            input.style.background = '#f8fafc';
+            input.style.cursor = 'not-allowed';
+            preview.innerHTML = '<em>Subject will be auto-generated when report runs</em>';
+        } else {
+            input.style.opacity = '1';
+            input.style.background = '';
+            input.style.cursor = '';
+            preview.innerHTML = 'Preview: <em>NafNaf ERP Report — Monthly | September 2023</em>';
+            input.focus();
+        }
+    }
+
+    function testEmail() {
+        const btn = document.querySelector('button[onclick="testEmail()"]');
+        const status = document.getElementById('testStatus');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+        status.style.display = 'inline';
+        status.style.color = '#185FA5';
+        status.textContent = 'Sending test email...';
+        fetch('/test_email', { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                status.style.color = data.success ? '#059669' : '#dc2626';
+                status.textContent = data.message;
+                btn.disabled = false;
+                btn.textContent = 'Send Test Email';
+            })
+            .catch(() => {
+                status.style.color = '#dc2626';
+                status.textContent = 'Connection error.';
+                btn.disabled = false;
+                btn.textContent = 'Send Test Email';
+            });
+    }
+</script>
+
+{% endblock %}

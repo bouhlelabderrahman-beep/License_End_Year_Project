@@ -1,82 +1,207 @@
-# 📘 Configuration Guide
+# Configuration Guide
+**NafNaf ERP — Automated Reporting & Monitoring System**
 
-This document explains how to manage the report generator settings without modifying the Python source code.
-
-## 1. Business Logic (`config.yaml`)
-The `config.yaml` file defines the "Business Rules." It is used for parameters that remain relatively stable but might need adjustment by an administrator.
-
-### Section: `business_rules`
-* **`vat_rate`**: The VAT multiplier used for tax calculations (e.g., `0.19` for 19%).
-* **`margin_target`**: The target margin percentage. If a row's margin falls below this, it is highlighted in the Excel report.
-
-### Section: `filters`
-* **`excluded_families`**: A list of category codes (e.g., `['F01', 'F99']`) to ignore. These items will be filtered out of the final sales calculations.
-
-### Section: `email`
-* **`enabled`**: Set to `true` to send emails, or `false` to generate files locally only.
-
-  ```yaml
-  email_notifications:
-    enabled: true
-    recipients:
-      - admin@company.com
-      - stakeholder@company.com
 ---
-**`recipients`**: A list of emails that will receive the reports.
-**`file_name:`** The custom name for the PDF and Excel attachments (e.g., Monthly_Sales_C001).
+
+## Overview
+
+The system has two configuration files:
+
+| File | Purpose | Edit when |
+|---|---|---|
+| `config.yaml` | Business rules, email settings, schedules | Changing VAT, language, recipients, schedules |
+| `.env` | Secrets and report period | Changing passwords, SMTP, report month/year |
+
+> **Never commit `.env` to Git** — it contains passwords and API keys.
+
+---
+
+## 1. `config.yaml` — Business Rules
+
 ```yaml
+business_rules:
+  excluded_families:        # Product families to exclude from calculations
+    - NAF NAF               # Add more: - FAMILY_CODE
+  margin_fallback: 0.33     # Default margin (33%) when purchase price is missing
+  vat_rate: 20.0            # VAT rate in percent (20.0 = 20%)
+
+dag_configuration:
+  schedule_daily: "30 5 * * *"      # Daily: 06:30 Tunisia (UTC+1)
+  schedule_weekly: "0 7 * * 0"      # Weekly: Sunday 08:00 Tunisia
+  schedule_monthly: "0 7 1 * *"     # Monthly: 1st of month 08:00 Tunisia
+
+email_notifications:
+  enabled: true             # false = generate files only, no email sent
+
 mail_distribution:
-  - recipients: 
-      - "admin@company.com"
-      - "stakeholder@company.com"
-    file_name: "Monthly_Sales_Report"
+  - file_name: Monthly_Sales_C001
+    email_subject: Monthly ERP Report
+    email_body: Please find attached...
+    auto_subject: false     # true = computer generates subject automatically
+    recipients:
+      - manager@company.com
 
-## 2. Environment & Secrets (`.env`)
-The `.env` file handles sensitive security information and variables that change frequently (like the target date).
+  - file_name: Weekly_Sales_C001
+    email_subject: Weekly ERP Report
+    email_body: Please find attached the weekly report.
+    auto_subject: false
+    recipients:
+      - manager@company.com
 
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `DB_PASSWORD` | The password for the MySQL database. | `my_secret_pass` |
-| `REPORT_MONTH` | The target month for the report. | `03` (for March) |
-| `REPORT_YEAR` | The target year for the report. | `2024` |
-
----
-
-## 3. Standard Procedures
-
-### Scenario: Changing the Report Period
-To generate a report for a different month (e.g., moving from September to March):
-1. Open the `.env` file.
-2. Change `REPORT_MONTH=09` to `REPORT_MONTH=03`.
-3. Save the file.
-4. Run: `docker-compose up report_gen`.
-
-### Scenario: Updating the Tax Rate
-If the government changes the VAT rate from 19% to 20%:
-1. Open `config.yaml`.
-2. Locate the `vat_rate` key and change it to `0.20`.
-3. Save the file.
-4. The change will take effect automatically the next time the container runs.
-
-### Standard Procedures
-Scenario: **Changing the Report Period**
-To generate a report for a different month:
--Open the .env file.
--Update REPORT_MONTH and REPORT_YEAR.
--Save and run: docker-compose up --build report_gen.
-
-Scenario: **Adding a Recipient**
--Open config.yaml.
--Add a new line under recipients following the - email@addr.com format.
--Save the file.
-
-Scenario: **Switching Email Providers (Gmail to Outlook)**
--Open .env.
--Change SMTP_SERVER to smtp.office365.com.
--Update SMTP_USER to your University/Outlook mail.
--Replace SMTP_PASSWORD with the specific App Password for that account.
+report_settings:
+  formats: [xlsx, pdf]      # Output formats
+  language: fr              # fr = French / eng = English
+  top_n_stores: 30          # Stores shown in PDF table
+```
 
 ---
 
-## 4. Technical Safety
-The Python script validates these files at startup using a custom configuration loader. If a required variable is missing or the SMTP credentials are incorrect, the script will log a detailed error and halt to prevent generating or distributing incorrect financial data.
+## 2. `.env` — Secrets & Period
+
+```env
+# Database
+DB_USER=root
+DB_PASSWORD=1234
+DB_HOST=pfe_mysql
+DB_PORT=3306
+DB_NAME=nafnaf_db
+
+# Report period (auto-advances after each successful run)
+REPORT_MONTH=09
+REPORT_YEAR=2023
+WEEKLY_END_DATE=2023-09-07
+
+# Gmail SMTP
+SMTP_SERVER=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your@gmail.com
+SMTP_PASSWORD=xxxx xxxx xxxx xxxx
+```
+
+> **Gmail App Password:** Google Account → Security → 2-Step Verification → App passwords
+
+---
+
+## 3. Common Scenarios
+
+### Change the VAT rate
+Edit `config.yaml` → `vat_rate: 20.0` → save. Takes effect on next run.
+
+### Add a product family exclusion
+Edit `config.yaml` → under `excluded_families` add `- NEW_FAMILY_CODE`
+
+### Change report language
+Edit `config.yaml` → `language: fr` or `language: eng`
+
+### Change report schedules
+Use **Flask Web UI → Settings** or edit `config.yaml` directly.
+Cron format: `minute hour day_of_month month day_of_week`
+Tunisia = UTC+1 (add 1 hour to UTC times)
+
+### Change the report period manually
+Edit `.env` → change `REPORT_MONTH` and `REPORT_YEAR`
+> The pipeline auto-advances period after each successful run. Only change manually to reprocess a specific month.
+
+### Switch from Gmail to Outlook
+Edit `.env`:
+```env
+SMTP_SERVER=smtp.office365.com
+SMTP_USER=your@outlook.com
+SMTP_PASSWORD=your_outlook_app_password
+```
+
+### Add or remove recipients
+Use **Flask Web UI → Recipients** (recommended) or edit `config.yaml` directly.
+
+---
+
+## 4. Airflow Pipeline Monitoring
+
+URL: `http://localhost:8080` | Login: `airflow / airflow`
+
+### DAG status colors
+| Color | Meaning |
+|---|---|
+| Dark green | All tasks succeeded |
+| Red | Task failed — check logs |
+| Yellow | Task is retrying |
+| Light green | Task is running |
+
+### Key log phrases
+- `Database ready` — MySQL connection OK
+- `FINISH` — report generated successfully
+- `CRITICAL` — fatal error, report not generated
+- `Success criteria met` — ExternalTaskSensor found daily success
+
+### Triggering manually
+Click DAG → click the Trigger DAG button → monitor in Grid view.
+
+> Always trigger Daily DAG before Weekly or Monthly — they wait for today's daily to succeed.
+
+---
+
+## 5. Job History Audit Trail
+
+Location: `/home/bouhlel/PFE/dags/job_history.csv`
+
+Columns: `Run_Date, DAG, Task, Status, Try_Number, Log_Time, Error`
+
+```
+2026-05-11,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-11 16:04:01,
+2026-05-11,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-05-11 16:07:03,
+2026-05-11,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-05-11 16:15:50,
+```
+
+View in **Flask Web UI → Monitoring** or:
+```bash
+tail -20 /home/bouhlel/PFE/dags/job_history.csv
+```
+
+---
+
+## 6. Report Output Reference
+
+Location: `/home/bouhlel/PFE/outputs/`
+
+| Type | Filename format | Example |
+|---|---|---|
+| Monthly | `{file_name}_{YEAR}_{MONTH}.xlsx/pdf` | `Monthly_Sales_C001_2023_09.xlsx` |
+| Weekly | `{file_name}_{YEAR}_{MONTH}_{DAY}.xlsx/pdf` | `Weekly_Sales_C001_2023_09_07.xlsx` |
+
+- Last **10 reports per type** kept automatically
+- Both Excel and PDF generated per run
+- Sent by email to configured recipients
+
+---
+
+## 7. Grafana Admin Dashboard
+
+URL: `http://localhost:3000` | Login: `admin / admin123`
+**Admin/developer use only — not for the client.**
+
+Dashboard auto-provisions from `grafana/dashboards/nafnaf_pipeline.json`
+
+### Alert rules
+| Alert | Condition |
+|---|---|
+| DAG Failure Alert | Any DAG fails in last 5 min |
+| Script Upload Alert | Client uploads a script |
+| Login Brute Force | 3+ failed logins in 5 min |
+| SMTP Failure Alert | 2+ email failures in 10 min |
+| Report Generation Failed | Report fails in 10 min |
+
+To reset Grafana:
+```bash
+docker compose down grafana
+docker volume rm pfe_grafana_data
+docker compose up -d grafana
+```
+
+---
+
+## 8. Security Notes
+
+- `.env` contains passwords — never share or commit to Git
+- Flask Web UI session expires after 8 hours
+- Failed logins are logged to `erp_events` and monitored by Grafana
+- Docker socket is exposed inside containers — restrict server access

@@ -1,0 +1,64 @@
+Run_Date,DAG,Task,Status,Try_Number,Log_Time,Error
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 15:53:15,
+2026-04-24,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-04-24 15:53:22,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 20:59:15,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:02:45,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:04:23,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:05:18,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:07:16,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:17:16,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:19:02,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:22:59,
+2026-04-24,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-04-24 21:24:40,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:28:26,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:32:28,
+2026-04-24,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-24 21:50:20,
+2026-04-24,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-25 14:11:50,
+2026-04-25,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-25 14:33:10,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 14:34:19,
+2026-04-25,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-04-25 14:36:04,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 14:50:49,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 14:56:17,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 15:15:39,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 15:16:39,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 15:21:23,
+2026-04-25,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-25 15:21:56,
+2026-04-26,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-26 01:49:17,
+2026-04-26,nafnaf_monthly_v1,generate_monthly_report,FAILED,3,2026-04-26 01:55:55,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-04-26,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-04-26 02:00:11,
+2026-04-26,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-26 02:14:46,
+2026-04-26,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-26 02:16:15,
+2026-04-26,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-26 02:17:45,
+2026-04-26,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-26 02:18:16,
+2026-04-25,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-26 15:17:25,
+2026-04-19,nafnaf_weekly_v1,generate_weekly_report,FAILED,3,2026-04-26 17:36:04,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-04-25,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-26 17:47:10,
+2026-04-19,nafnaf_weekly_v1,generate_weekly_report,FAILED,3,2026-04-26 17:52:10,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-03-01,nafnaf_monthly_v1,generate_monthly_report,FAILED,3,2026-04-26 17:52:10,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-04-26,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-04-26 18:19:03,
+2026-04-26,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-27 08:26:00,
+2026-04-28,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-29 09:07:56,
+2026-04-27,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-04-29 09:07:56,
+2026-05-02,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-03 23:50:54,
+2026-04-29,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-03 23:50:54,
+2026-04-26,nafnaf_weekly_v1,wait_for_daily_health_check,FAILED,2,2026-05-04 00:01:30,Sensor has timed out; run duration of 601.126279606 seconds exceeds the specified timeout of 600.0.
+2026-04-01,nafnaf_monthly_v1,wait_for_daily_health_check,FAILED,2,2026-05-04 00:01:30,Sensor has timed out; run duration of 601.039726675 seconds exceeds the specified timeout of 600.0.
+2026-05-03,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-04 07:40:36,
+2026-05-04,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-06 16:17:44,
+2026-05-05,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-06 16:17:44,
+2026-05-06,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-06 18:19:33,
+2026-05-06,nafnaf_weekly_v1,generate_weekly_report,FAILED,3,2026-05-06 18:25:04,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-05-06,nafnaf_monthly_v1,generate_monthly_report,FAILED,3,2026-05-06 18:25:34,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-05-06,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-07 10:46:04,
+2026-05-07,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-07 10:47:03,
+2026-05-07,nafnaf_monthly_v1,generate_monthly_report,FAILED,3,2026-05-07 10:52:28,"Error while fetching server API version: ('Connection aborted.', PermissionError(13, 'Permission denied'))"
+2026-05-07,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-05-07 10:56:37,
+2026-05-06,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-07 14:43:33,
+2026-05-07,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-08 17:18:37,
+2026-05-10,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-11 15:48:25,
+2026-05-08,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-11 15:48:25,
+2026-05-03,nafnaf_weekly_v1,wait_for_daily_health_check,FAILED,2,2026-05-11 15:57:57,Sensor has timed out; run duration of 600.8633267789996 seconds exceeds the specified timeout of 600.0.
+2026-05-11,nafnaf_daily_v1,log_run_history,SUCCESS,1,2026-05-11 16:04:01,
+2026-05-11,nafnaf_weekly_v1,log_weekly_history,SUCCESS,1,2026-05-11 16:07:03,
+2026-05-11,nafnaf_monthly_v1,log_monthly_history,SUCCESS,1,2026-05-11 16:15:50,
+2026-05-11,nafnaf_daily_v1,verify_mysql_connection,FAILED,3,2026-05-11 16:47:31,"(2005, ""Unknown MySQL server host 'pfe_mysql' (-5)"")"

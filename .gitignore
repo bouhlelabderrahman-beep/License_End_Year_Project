@@ -1,24 +1,42 @@
-# Secrets
+# Secrets — never commit
 .env
 
-# Data & Large Files
+# Large data files
 data/
+sql/
 outputs/*.pdf
 outputs/*.xlsx
-sql/
 
-# Database storage
+# Database storage volumes
 mysql_data/
 extra/
 
-# Python & Environment
+# Python environment
 .venv/
 __pycache__/
 *.py[cod]
+*.pyc
 
-# Orchestration Logs
+# Airflow logs
 logs/
 
-# System Junk
+# SQLite user database (contains hashed passwords)
+web_ui/data/
+
+# Grafana persistent data
+grafana_data/
+
+# Scripts uploaded by client
+scripts/
+
+# Weekly end date tracking file
+dags/weekly_end_date.txt
+
+# Job history (runtime file)
+dags/job_history.csv
+dags/job_history_backup.csv
+
+# System junk
 .DS_Store
 Thumbs.db
+*.Zone.Identifier
